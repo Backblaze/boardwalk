@@ -443,7 +443,7 @@ class AnonymousLoginHandler(UIBaseHandler):
     """Handles "logging in" the UI when no auth is actually configured"""
 
     # nosemgrep: boardwalk.python.security.handler-method-missing-authentication
-    async def get(self):  # ty: ignore[incompatible-method-override]
+    async def get(self):  # ty: ignore[incompatible-method-override, unused-ignore-comment, incompatible-mutable-override]
         # Save the user to the state if they aren't already in there
         anon_username = "anonymous@example.com"
         if anon_username not in state.users:
@@ -467,7 +467,7 @@ class GoogleOAuth2LoginHandler(UIBaseHandler, tornado.auth.GoogleOAuth2Mixin):
     url_encryption_key = Fernet.generate_key()
 
     # nosemgrep: boardwalk.python.security.handler-method-missing-authentication
-    async def get(self, *args: Any, **kwargs: Any):  # ty: ignore[incompatible-method-override]
+    async def get(self, *args: Any, **kwargs: Any):  # ty: ignore[incompatible-mutable-override]
         try:
             # If the request is sent along with a code, then we assume the code
             # was sent to us by google and validate it
@@ -839,7 +839,7 @@ class AuthLoginApiWebsocketHandler(tornado.websocket.WebSocketHandler):
 
     clients: ClassVar[dict[AuthLoginApiWebsocketHandler, str]] = {}
 
-    def open(self):  # ty: ignore[incompatible-method-override]
+    def open(self):
         def id_client() -> str:
             """Gives clients a unique random id and adds it to the dict of clients.
             This is used to identify this socket so that an auth token can be sent
@@ -896,7 +896,7 @@ class AuthApiDenied(APIBaseHandler):
     denied' endpoint"""
 
     # nosemgrep: boardwalk.python.security.handler-method-missing-authentication
-    def get(self):  # ty: ignore[incompatible-method-override]
+    def get(self):
         return self.send_error(403)
 
 
@@ -904,14 +904,14 @@ class DevelopmentClearAllWorkspaces(APIBaseHandler):
     """When run in development mode, allows clearing all workspaces"""
 
     # nosemgrep: boardwalk.python.security.handler-method-missing-authentication
-    def get(self):  # ty: ignore[incompatible-method-override]
+    def get(self):
         if self.settings.get("development_features_enabled", False):
             return self.send_error(405)
         else:
             return self.send_error(403)
 
     # nosemgrep: boardwalk.python.security.handler-method-missing-authentication
-    def post(self):  # ty: ignore[incompatible-method-override]
+    def post(self):
         if self.settings.get("development_features_enabled", False):
             ws_names = [name for name, _ in state.workspaces.items()]
             logger.info(f"Resetting development server workspace state by clearing {len(ws_names)} workspace(s)")
@@ -930,7 +930,7 @@ class WorkspacesStatusApiHandler(APIBaseHandler):
     """Returns an unauthenticated, read-only summary of all workspaces for monitoring integrations"""
 
     # nosemgrep: boardwalk.python.security.handler-method-missing-authentication
-    def get(self):  # ty: ignore[incompatible-method-override]
+    def get(self):
         if not self.settings.get("workspace_status_json"):
             return self.send_error(404)
 
