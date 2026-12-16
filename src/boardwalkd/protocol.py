@@ -485,7 +485,7 @@ class Client:
                 raise
 
         semaphores = WorkspaceSemaphores()
-        return semaphores.parse_raw(request.body)
+        return semaphores.model_validate_json(request.body)
 
 
 class WorkspaceClient(Client):

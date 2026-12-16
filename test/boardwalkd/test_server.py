@@ -37,7 +37,7 @@ class TestBoardwalkServer(AsyncHTTPTestCase):
     def setUp(self):
         self.original_state = boardwalkd_server.state
         self.fake_state = FakeServerState()
-        boardwalkd_server.state = self.fake_state  # type: ignore[assignment]
+        boardwalkd_server.state = self.fake_state  # ty: ignore[invalid-assignment]
         super().setUp()
         login = self.fetch("/auth/login", follow_redirects=False)
         assert login.code == 302

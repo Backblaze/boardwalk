@@ -223,7 +223,7 @@ def ansible_runner_run_tasks(
         output_msg_prefix = f"{hosts}(limit: {limit}): ansible_runner invocation"
     output_msg = f"{output_msg_prefix}: {invocation_msg}"
     logger.info(output_msg)
-    runner: Runner = ansible_runner.run(**runner_kwargs)  # type: ignore
+    runner: Runner = ansible_runner.run(**runner_kwargs)
     runner_errors = ansible_runner_errors_to_output(runner)
     fail_msg = f"Error:\n{output_msg}\n{runner_errors}"
     if runner.rc != 0:

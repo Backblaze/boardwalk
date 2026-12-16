@@ -90,10 +90,8 @@ jobs:
       - name: Execute Python test suite
         run: make test-pytest
 
-      # Commented out because we're planning on switching to a different static
-      # typechecker, and frankly whatever is taking pyright _minutes_ to run is
-      # a little excessive, for now.
-      # - run: make test-pyright
+      - name: Execute ty for type checking
+        run: make test-ty
 
   docs_build_test:
     name: Run a test build of documentation

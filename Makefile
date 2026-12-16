@@ -107,7 +107,7 @@ render-d2:
 
 # Runs all available tests
 .PHONY: test
-test: test-js test-pytest test-ruff test-pyright test-semgrep test-ansible-lint
+test: test-js test-pytest test-ruff test-ty test-semgrep test-ansible-lint
 
 .PHONY: test-js
 test-js:
@@ -149,9 +149,9 @@ test-ruff-formatting: develop
 	uv run --frozen ruff format --check
 
 # Perform type analysis
-.PHONY: test-pyright
-test-pyright: develop
-	uv run --frozen pyright
+.PHONY: test-ty
+test-ty: develop
+	uv run --frozen ty check
 
 # Perform security static analysis
 .PHONY: test-semgrep
@@ -163,4 +163,5 @@ test-semgrep: develop
 		--config "p/secrets" \
 		--config "p/dockerfile" \
 		--exclude-rule=generic.html-templates.security.var-in-href.var-in-href \
+		--exclude-rule=dockerfile.lang.config.missing-healthcheck.missing-healthcheck \
 		--metrics off

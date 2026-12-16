@@ -4,8 +4,9 @@ init CLI subcommand
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
 import click
 from loguru import logger
@@ -22,8 +23,6 @@ from boardwalk.host import Host
 from boardwalk.manifest import JobTypes, NoActiveWorkspace, Workspace, get_ws
 
 if TYPE_CHECKING:
-    from ansible_runner import RunnerEvent
-
     from boardwalk.ansible import AnsibleTasksType
 
     class runnerKwargs(TypedDict, total=False):
@@ -139,7 +138,7 @@ def init(ctx: click.Context, limit: str, retry: bool):
         raise BoardwalkException("No hosts gathered")
 
 
-def add_gathered_facts_to_state(event: RunnerEvent, ws: Workspace):
+def add_gathered_facts_to_state(event: Mapping[str, Any], ws: Workspace):
     """
     Adds or updates gathered host facts in the workspace state
     """
@@ -155,7 +154,7 @@ def add_gathered_facts_to_state(event: RunnerEvent, ws: Workspace):
             )
 
 
-def handle_failed_init_hosts(event: RunnerEvent, retry_file_path: Path):
+def handle_failed_init_hosts(event: Mapping[str, Any], retry_file_path: Path):
     """Processes runner events to find failed hosts during init. Saves any failed
     or unreachable hosts to a retry file and writes warnings and errors to stdout"""
     # Save any unreachable/failed hosts to the retry file

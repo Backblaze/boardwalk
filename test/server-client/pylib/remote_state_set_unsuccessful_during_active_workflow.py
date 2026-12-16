@@ -98,8 +98,8 @@ class RemoteStateShouldHaveWorkflowSucceededValueSetAsFalseDuringExecutionWorkfl
 
 
 class RemoteStateShouldHaveWorkflowSucceededValueSetAsFalseDuringExecutionTaskJob(TaskJob):
-    def required_options(self) -> str:
-        return "test_workspace_name"
+    def required_options(self) -> tuple[str]:
+        return ("test_workspace_name",)
 
     def tasks(self) -> AnsibleTasksType:
         return [
