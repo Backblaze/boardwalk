@@ -41,6 +41,7 @@ from slack_sdk.web.async_client import AsyncWebClient
 from boardwalkd.protocol import WorkspaceEvent
 from boardwalkd.server import SERVER_URL, SLACK_SLASH_COMMAND_PREFIX, SLACK_TOKENS, internal_workspace_event
 from boardwalkd.server import state as STATE
+from boardwalkd.state import WorkspaceState
 from boardwalkd.utils import count_of_workspaces_caught, list_active_workspaces, list_inactive_workspaces
 
 SLACK_DATA_CACHE_REFRESH_INTERVAL: float = 60 * 60 * 2  # 2 hours
@@ -55,7 +56,7 @@ def _get_option_list_for_latest_workspaces(max_items: int = 100) -> list[Option]
     return [
         Option(value=workspace, text=workspace[0:74])
         for workspace in sorted(
-            [name for name, _ in sorted(STATE.workspaces.items(), key=lambda item: item[1].last_seen, reverse=True)]  # pyright: ignore[reportArgumentType, reportCallIssue]
+            [name for name, _ in sorted(STATE.workspaces.items(), key=lambda item: item[1].last_seen, reverse=True)]
         )
     ][0 : (max_items - 1)]
 
@@ -318,7 +319,7 @@ async def modal_catch_release_view_submission_event(
         if e.response["error"] == "user_not_in_channel":  # User probably is on the Home tab of the App; send it in DM.
             _response = await client.conversations_open(users=context["user_id"])
             await client.chat_postMessage(
-                channel=_response["channel"]["id"],  # pyright: ignore[reportOptionalSubscript]
+                channel=_response["channel"]["id"],
                 user=context["user_id"],
                 blocks=message_blocks,
                 text=f"Workspace(s) {action} successfully!",
@@ -458,7 +459,7 @@ async def app_home_opened(ack: AsyncAck, client: AsyncWebClient, context: AsyncB
         ]
     )
 
-    app_home_view.blocks = app_home_blocks
+    app_home_view.blocks = app_home_blocks  # ty: ignore[invalid-assignment]
     await client.views_publish(user_id=context["user_id"], view=app_home_view)
 
 
@@ -477,14 +478,19 @@ async def app_home_workspace_details(
     # The user interacted with one of the items in the ActionsBlock
     if payload is not None:
         # The user selected an item in the workspace dropdown
-        if _target_workspace := payload.get("selected_option", {}).get("value", None) if not None else None:
+        if _target_workspace := payload.get("selected_option", {}).get("value", None):
             if not STATE.workspaces.get(_target_workspace):
                 _target_workspace = None
         # The user clicked the Refresh workspace details button
-        elif _target_workspace := payload.get("value") if not None else None:
+        elif _target_workspace := payload.get("value"):
             pass
 
-    if _target_workspace_details := STATE.workspaces.get("" if _target_workspace is None else _target_workspace):
+    # Always ensure that the workspace exists before proceeding
+    if not STATE.workspaces.get(_target_workspace):
+        _target_workspace = None
+
+    if _target_workspace in STATE.workspaces:
+        _target_workspace_details: WorkspaceState = STATE.workspaces.get(_target_workspace, WorkspaceState())
         logger.info(f"Retrieving workspace details for {_target_workspace}")
         _workspace_event_details: list[str] = [
             " - ".join(
@@ -557,9 +563,9 @@ async def app_home_workspace_details(
         ),
         DividerBlock(),
     ]
-    if _target_workspace:
+    if _target_workspace in STATE.workspaces:
         app_home_blocks.append(_workspace_details_rich_text_block)
-        _semaphores = STATE.workspaces.get(_target_workspace).semaphores  # pyright: ignore[reportOptionalMemberAccess]
+        _semaphores = STATE.workspaces.get(_target_workspace, WorkspaceState()).semaphores
         app_home_blocks.extend(
             [
                 SectionBlock(
@@ -570,12 +576,12 @@ async def app_home_workspace_details(
                 ),
             ]
         )
-        if _target_workspace_details.details.deployment_url:  # pyright: ignore[reportOptionalMemberAccess]
+        if _target_workspace_details.details.deployment_url:
             app_home_blocks.extend(
                 [
                     DividerBlock(),
                     SectionBlock(
-                        text=f"The *`boardwalk` Worker Log* is available at: {_target_workspace_details.details.deployment_url}"  # pyright: ignore[reportOptionalMemberAccess]
+                        text=f"The *`boardwalk` Worker Log* is available at: {_target_workspace_details.details.deployment_url}"
                     ),
                 ]
             )
@@ -592,7 +598,7 @@ async def app_home_workspace_details(
         ]
     )
 
-    app_home_view.blocks = app_home_blocks
+    app_home_view.blocks = app_home_blocks  # ty: ignore[invalid-assignment]
     await client.views_publish(user_id=context["user_id"], view=app_home_view)
 
 

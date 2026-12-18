@@ -40,12 +40,12 @@ def test_version():
             "Missing required parameters to serve boardwalkd: --url, --port/--tls-port",
             [r'--host-header-pattern="(localhost|127\.0\.0\.1)"'],
             2,
-        ),  # type: ignore
+        ),
         (
             "Missing required parameters to serve boardwalkd: --port/--tls-port",
             [r'--host-header-pattern="(localhost|127\.0\.0\.1)"', '--url="http://localhost:8888"'],
             1,
-        ),  # type: ignore
+        ),
     ],
 )
 async def test_incomplete_serve_command(msg: str, options: list[str], expected_rc: int):

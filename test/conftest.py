@@ -76,7 +76,7 @@ async def spawn_boardwalkd_server(anyio_backend, free_tcp_port: int):
             "url": url,
             "workspace_status_json": True,
         }
-        _app, http_servers = await boardwalkd_run(**run_kwargs)
+        _app, http_servers = await boardwalkd_run(**run_kwargs)  # ty: ignore[invalid-argument-type]
 
         await asyncio.sleep(0.5)
 

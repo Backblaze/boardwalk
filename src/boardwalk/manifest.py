@@ -56,7 +56,7 @@ def get_ws() -> Workspace:
     # Try to import the Boardwalkfile.py
     try:
         sys.path.append(str(Path.cwd()))
-        import Boardwalkfile  # pyright: ignore [reportMissingImports, reportUnknownVariableType, reportUnusedImport]  # noqa: F401
+        import Boardwalkfile  # noqa: F401
 
         sys.path.pop()
     except ModuleNotFoundError:
@@ -98,7 +98,7 @@ def get_boardwalkd_url() -> str:
     try:
         sys.path.append(str(Path.cwd()))
         try:
-            from Boardwalkfile import boardwalkd_url  # type: ignore
+            from Boardwalkfile import boardwalkd_url
         finally:
             sys.path.pop()
     except ModuleNotFoundError:
@@ -139,9 +139,7 @@ class BaseJob:
         """
         req_options = self.required_options()
         if isinstance(self.required_options(), str):
-            req_options: tuple[str] = (
-                req_options,  # pyright: ignore [reportGeneralTypeIssues, reportAssignmentType]
-            )
+            req_options: tuple[str] = (req_options,)  # ty: ignore[invalid-assignment]
         return req_options
 
     def _check_options(self, options: dict[str, Any]):

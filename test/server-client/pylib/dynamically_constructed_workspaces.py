@@ -50,4 +50,4 @@ for ws_name, should_bind_to_pylib_module in workspace_names_to_create.items():
     globals()[class_name] = new_class
 
     # Add the generated class name to __all__
-    __all__.append(class_name)  # pyright: ignore[reportUnsupportedDunderAll]
+    __all__.append(class_name)

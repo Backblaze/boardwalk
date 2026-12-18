@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from typing import Any
 
 
-terminating = False
+terminating: bool = False
 
 
 def handle_signal(sig: int, frame: Any):

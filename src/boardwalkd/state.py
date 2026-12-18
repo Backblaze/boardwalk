@@ -61,7 +61,9 @@ class WorkspaceState(StateBaseModel):
     details: WorkspaceDetails = WorkspaceDetails()
     last_seen: datetime | None = datetime.fromtimestamp(0, tz=UTC)  # When the worker last updated anything
     _max_workspace_events: int = 64
-    events: deque[WorkspaceEvent] = deque([], maxlen=_max_workspace_events)
+    events: deque[WorkspaceEvent] = deque(
+        [WorkspaceEvent(severity="info", message="Initialized workspace")], maxlen=_max_workspace_events
+    )
     semaphores: WorkspaceSemaphores = WorkspaceSemaphores()
 
     @field_validator("events")

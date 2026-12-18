@@ -65,7 +65,7 @@ source-include = [
 [dependency-groups]
 dev = [
     "anyio >= 4.7.0, <5",
-    "pyright >= 1.1.350",
+    "ty>=1.4.0",
     {include-group = "lint"},
     {include-group = "test"},
 ]
@@ -101,19 +101,18 @@ lint.extend-select = [
     "DTZ",          # flake8-datetimez
 ]
 
-# -- Typechecking (currently pyright) -----------------------------------------
-[tool.pyright]
-exclude = [
-    "build/",
-    "dist/",
-    "typings/",
-    "**/node_modules",
-    "**/__pycache__",
-    "**/.*",
-    ".venv",
+# -- Typechecking (ty) -----------------------------------------
+# https://docs.astral.sh/ty/
+[tool.ty.analysis]
+allowed-unresolved-imports = [
+    "**.Boardwalkfile",
 ]
-pythonPlatform = "All"
-reportImportCycles = false
-reportMissingTypeStubs = false
-# Use basic type-checking for now, until strict type checking can be fixed again
-typeCheckingMode = "basic"
+
+[tool.ty.environment]
+extra-paths = ["./typings"]
+
+[tool.ty.project-manager]
+project = "uv"
+
+[tool.ty.src]
+exclude = ["typings/**/*.pyi"]

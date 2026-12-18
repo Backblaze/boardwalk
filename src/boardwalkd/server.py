@@ -383,7 +383,7 @@ class UserRoleHandler(AdminUIBaseHandler):
             return self.send_error(406)
 
         try:
-            User.validate_roles({role})  # type: ignore
+            User.validate_roles({role})
         except ValueError:
             app_log.warning(f"Invalid role {role}")
             return self.send_error(422)
@@ -420,7 +420,7 @@ class UserRoleHandler(AdminUIBaseHandler):
             return self.send_error(406)
 
         try:
-            User.validate_roles({role})  # type: ignore
+            User.validate_roles({role})
         except ValueError:
             app_log.warning(f"Invalid role {role}")
             return self.send_error(422)
@@ -443,11 +443,11 @@ class AnonymousLoginHandler(UIBaseHandler):
     """Handles "logging in" the UI when no auth is actually configured"""
 
     # nosemgrep: boardwalk.python.security.handler-method-missing-authentication
-    async def get(self):  # pyright: ignore [reportIncompatibleMethodOverride]
+    async def get(self):  # ty: ignore[incompatible-method-override, unused-ignore-comment, incompatible-mutable-override]
         # Save the user to the state if they aren't already in there
         anon_username = "anonymous@example.com"
         if anon_username not in state.users:
-            state.users[anon_username] = User(email=anon_username)  # type: ignore
+            state.users[anon_username] = User(email=anon_username)
             state.flush()
 
         self.set_secure_cookie(
@@ -457,9 +457,7 @@ class AnonymousLoginHandler(UIBaseHandler):
             samesite="Lax",  # To allow, for example, Slack to open the dashboard in a new window when the link is clicked from the Slack App
             secure=True,
         )
-        return self.redirect(
-            self.get_query_argument("next", "/")  # type: ignore
-        )  # pyright: ignore [reportGeneralTypeIssues]
+        return self.redirect(self.get_query_argument("next", "/"))
 
 
 class GoogleOAuth2LoginHandler(UIBaseHandler, tornado.auth.GoogleOAuth2Mixin):
@@ -469,7 +467,7 @@ class GoogleOAuth2LoginHandler(UIBaseHandler, tornado.auth.GoogleOAuth2Mixin):
     url_encryption_key = Fernet.generate_key()
 
     # nosemgrep: boardwalk.python.security.handler-method-missing-authentication
-    async def get(self, *args: Any, **kwargs: Any):
+    async def get(self, *args: Any, **kwargs: Any):  # ty: ignore[incompatible-mutable-override]
         try:
             # If the request is sent along with a code, then we assume the code
             # was sent to us by google and validate it
@@ -819,7 +817,7 @@ class AuthLoginApiHandler(UIBaseHandler):
         current_user = self.get_current_user()
         token = self.create_signed_value("boardwalk_api_token", current_user)  # type: ignore
 
-        message = ApiLoginMessage(token=token).model_dump()  # type: ignore
+        message = ApiLoginMessage(token=token).model_dump()
         try:
             AuthLoginApiWebsocketHandler.write_to_client_by_id(id, message)
         except AuthLoginApiWebsocketIDNotFound:
@@ -1078,7 +1076,7 @@ class WorkspaceDetailsApiHandler(APIBaseHandler):
     @tornado.web.authenticated
     def get(self, workspace: str):
         try:
-            return self.write(state.workspaces[workspace].details.model_dump())  # pyright: ignore [reportUnknownMemberType]
+            return self.write(state.workspaces[workspace].details.model_dump())
         except KeyError:
             return self.send_error(404)
 
@@ -1518,7 +1516,7 @@ async def run(
 
     # Initialize server owner
     if owner not in state.users:
-        state.users[owner] = User(email=owner)  # type: ignore
+        state.users[owner] = User(email=owner)
     state.users[owner].roles.add("admin")
     state.users[owner].enabled = True
     state.flush()
@@ -1535,6 +1533,6 @@ async def run(
 
         from boardwalkd import slack
 
-        await slack.connect()  # pyright: ignore[reportAttributeAccessIssue]
+        await slack.connect()
 
     return (app, http_servers)

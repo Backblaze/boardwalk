@@ -1,5 +1,6 @@
 from collections.abc import Collection
 from datetime import UTC, datetime
+from types import NoneType
 from urllib.parse import urlparse
 
 from loguru import logger
@@ -16,8 +17,8 @@ class AuthLoginPrompt(BaseModel, extra="forbid"):
     created_time: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @property
-    def workspace(self) -> str:
-        return self.auth_context.get("workspace", "")  # pyright: ignore[reportReturnType]
+    def workspace(self) -> str | NoneType:
+        return self.auth_context.get("workspace", "")
 
     @field_validator("auth_context", mode="before")
     @classmethod
